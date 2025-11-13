@@ -2,8 +2,6 @@ const FORMATS = {
   internetShortcut: {
     label: 'Windows Internet Shortcut',
     extension: '.url',
-    filenameFallback: 'Training',
-    mimeType: 'text/plain',
     hint: (info) =>
       `Paste into a new file and save as "${suggestFileName(info, 'Training')}.url" on Windows. Double-clicking opens your default browser.`,
     generate: ({ url, title }) => {
@@ -17,8 +15,6 @@ const FORMATS = {
   desktopEntry: {
     label: 'Linux Desktop Entry',
     extension: '.desktop',
-    filenameFallback: 'training-link',
-    mimeType: 'text/plain',
     hint: (info) =>
       `Paste into a new file named "${suggestFileName(info, 'training-link')}.desktop" on Linux, then mark it executable if needed and double-click to open.`,
     generate: ({ url, title }) => {
@@ -35,8 +31,6 @@ const FORMATS = {
   markdown: {
     label: 'Markdown Link',
     extension: '.md',
-    filenameFallback: 'training-link',
-    mimeType: 'text/markdown',
     hint: (info) =>
       `Paste into a notes file (Markdown). Great for curated training lists—click the link in any Markdown viewer to open.`,
     generate: ({ url, title }) => {
@@ -47,8 +41,6 @@ const FORMATS = {
   htmlRedirect: {
     label: 'HTML Redirect Page',
     extension: '.html',
-    filenameFallback: 'training-link',
-    mimeType: 'text/html',
     hint: (info) =>
       `Paste into "${suggestFileName(info, 'training-link')}.html" on any platform. Opening the file redirects immediately to the URL.`,
     generate: ({ url, title }) => {
@@ -119,7 +111,7 @@ async function getActiveTab() {
   }
 }
 
-async function copyTextToClipboard(text) {
+async function copyToClipboard(text) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -143,46 +135,9 @@ async function copyTextToClipboard(text) {
   }
 }
 
-async function copyFileToClipboard({ content, fileName, mimeType }) {
-  if (
-    typeof navigator?.clipboard?.write !== 'function' ||
-    typeof ClipboardItem === 'undefined' ||
-    typeof File === 'undefined'
-  ) {
-    return {
-      success: false,
-      reason: 'unsupported'
-    };
-  }
-
-  try {
-    const blob = new Blob([content], { type: mimeType });
-    const file = new File([blob], fileName, { type: mimeType });
-    const clipboardItem = new ClipboardItem({
-      [mimeType]: file
-    });
-
-    await navigator.clipboard.write([clipboardItem]);
-    return { success: true };
-  } catch (error) {
-    console.error('Error copying file to clipboard:', error);
-    return {
-      success: false,
-      reason: 'error',
-      error
-    };
-  }
-}
-
 function getSelectedFormat() {
   const select = document.getElementById('formatSelect');
   return select?.value || 'internetShortcut';
-}
-
-function buildFileName(format, info) {
-  const fallback = format.filenameFallback || 'shortcut';
-  const baseName = suggestFileName(info, fallback);
-  return `${baseName}${format.extension}`;
 }
 
 function renderPreview() {
@@ -264,65 +219,37 @@ async function initialize() {
   updatePageInfo();
   renderPreview();
 
-  if (!copyButton) {
-    return;
-  }
+  if (copyButton) {
+    copyButton.disabled = false;
+    copyButton.addEventListener('click', async () => {
+      const formatKey = getSelectedFormat();
+      const format = FORMATS[formatKey];
+      if (!format) {
+        status.textContent = '✗ Unsupported format selected.';
+        status.classList.add('error');
+        return;
+      }
 
-  copyButton.disabled = false;
-  copyButton.addEventListener('click', async () => {
-    const formatKey = getSelectedFormat();
-    const format = FORMATS[formatKey];
-    if (!format) {
-      status.textContent = '✗ Unsupported format selected.';
-      status.classList.add('error');
-      return;
-    }
+      const content = format.generate(currentTabInfo);
+      const success = await copyToClipboard(content);
 
-    const content = format.generate(currentTabInfo);
-    const fileName = buildFileName(format, currentTabInfo);
-    const mimeType = format.mimeType || 'text/plain';
+      if (success) {
+        status.textContent = '✓ Shortcut content copied to clipboard';
+        status.classList.remove('error');
+        copyButton.textContent = 'Copied!';
+        copyButton.disabled = true;
 
-    status.classList.remove('error');
-    status.textContent = '';
-
-    const fileResult = await copyFileToClipboard({
-      content,
-      fileName,
-      mimeType
+        setTimeout(() => {
+          copyButton.textContent = 'Copy Shortcut File';
+          copyButton.disabled = false;
+          status.textContent = '';
+        }, 2000);
+      } else {
+        status.textContent = '✗ Failed to copy shortcut content';
+        status.classList.add('error');
+      }
     });
-
-    if (fileResult.success) {
-      status.textContent = `✓ "${fileName}" copied to clipboard as a file`;
-      copyButton.textContent = 'Copied!';
-      copyButton.disabled = true;
-
-      setTimeout(() => {
-        copyButton.textContent = 'Copy Shortcut File';
-        copyButton.disabled = false;
-        status.textContent = '';
-      }, 2000);
-      return;
-    }
-
-    const textSuccess = await copyTextToClipboard(content);
-
-    if (textSuccess) {
-      status.textContent =
-        'Warning: Unable to copy as a file. Shortcut text copied instead.';
-      copyButton.textContent = 'Copied Text';
-      copyButton.disabled = true;
-
-      setTimeout(() => {
-        copyButton.textContent = 'Copy Shortcut File';
-        copyButton.disabled = false;
-        status.textContent = '';
-      }, 2000);
-      return;
-    }
-
-    status.textContent = '✗ Failed to copy shortcut content';
-    status.classList.add('error');
-  });
+  }
 }
 
 document.addEventListener('DOMContentLoaded', initialize);
