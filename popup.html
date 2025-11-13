@@ -7,12 +7,29 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="container">
-    <h1>URL Paster</h1>
-    <div class="url-display" id="urlDisplay">Loading...</div>
-    <button id="copyButton" class="copy-button">Copy URL</button>
-    <div class="status" id="status"></div>
-  </div>
+    <div class="container">
+      <h1>URL Paster</h1>
+      <div class="page-info">
+        <div class="page-title" id="titleDisplay">Loading...</div>
+        <div class="page-url" id="urlDisplay">Loading...</div>
+      </div>
+      <div class="field">
+        <label for="formatSelect">Shortcut format</label>
+        <select id="formatSelect">
+          <option value="internetShortcut">Windows Internet Shortcut (.url)</option>
+          <option value="desktopEntry">Linux Desktop Entry (.desktop)</option>
+          <option value="markdown">Markdown Link (.md)</option>
+          <option value="htmlRedirect">HTML Redirect Page (.html)</option>
+        </select>
+      </div>
+      <div class="preview-block">
+        <label for="preview">File preview</label>
+        <pre id="preview" class="preview">Loading...</pre>
+      </div>
+      <div class="hint" id="hint"></div>
+      <button id="copyButton" class="copy-button">Copy Shortcut File</button>
+      <div class="status" id="status"></div>
+    </div>
   <script src="popup.js"></script>
 </body>
 </html>

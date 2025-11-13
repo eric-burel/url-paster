@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "URL Paster",
   "version": "1.0.0",
-  "description": "Copy the current page URL in plain text format for pasting as a .txt file",
+  "description": "Copy the current page into ready-to-save shortcut file formats for any platform",
   "permissions": [
     "activeTab",
     "clipboardWrite"

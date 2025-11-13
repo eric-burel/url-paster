@@ -1,11 +1,12 @@
 # URL Paster Chrome Extension
 
-A simple Chrome extension that copies the current page URL to your clipboard in plain text format, ready to be pasted into a .txt file or any text editor.
+A simple Chrome extension that copies the current page information into ready-to-save shortcut file formats. Paste the copied content into any text editor and save it with the suggested extension to create reusable links outside the browser.
 
 ## Features
 
-- One-click URL copying
-- Plain text format (no formatting, just the URL)
+- One-click shortcut file generation from the active tab
+- Multiple shortcut formats (Windows `.url`, Linux `.desktop`, Markdown `.md`, cross-platform HTML redirect)
+- Live preview and saving hints in the popup
 - Works with any webpage
 - Clean and simple interface
 
@@ -40,11 +41,12 @@ If you haven't already, download or clone this repository to your local machine.
 
 ## Usage
 
-1. Navigate to any webpage
-2. Click the URL Paster extension icon in your Chrome toolbar
-3. Click the **Copy URL** button
-4. The URL is now copied to your clipboard in plain text format
-5. Paste it anywhere (text editor, .txt file, etc.)
+1. Navigate to any webpage.
+2. Click the URL Paster extension icon in your Chrome toolbar.
+3. Review the detected page title and URL. If needed, choose the shortcut format that matches where you will use the file.
+4. Click **Copy Shortcut File**.
+5. Paste the clipboard contents into any text editor and save the file with the suggested extension (e.g., `.url`, `.desktop`, `.md`, `.html`).
+6. Double-click or open the saved file using your preferred workflow.
 
 ## Troubleshooting
 
@@ -79,11 +81,63 @@ url-paster/
 2. Go to `chrome://extensions/`
 3. Click the refresh icon on the extension card to reload your changes
 
+## Shortcut File Formats
+
+The popup lets you copy one of the following human-readable formats. Each format is fully plain-text so you can review or tweak it before saving.
+
+### Windows Internet Shortcut (`.url`)
+
+Best for Windows File Explorer. Double-clicking opens the default browser.
+
+```
+[InternetShortcut]
+URL=https://example.com
+Description=Example page
+```
+
+### Linux Desktop Entry (`.desktop`)
+
+Best for Linux desktop environments (GNOME, KDE, XFCE). Make the file executable if prompted (`chmod +x filename.desktop`).
+
+```
+[Desktop Entry]
+Type=Link
+Name=Example page
+URL=https://example.com
+Icon=text-html
+```
+
+### Markdown Link (`.md`)
+
+Great for maintaining training notes, handbooks, or knowledge bases. Works anywhere Markdown is rendered (GitHub, Obsidian, Notion, etc.).
+
+```
+- [Example page](https://example.com)
+```
+
+### HTML Redirect Page (`.html`)
+
+Cross-platform option that opens in any browser. Helpful when distributing links to others without asking them to edit file permissions.
+
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Example page</title>
+  <meta http-equiv="refresh" content="0; url=https://example.com">
+</head>
+<body>
+  <p>If you are not redirected automatically, <a href="https://example.com">Example page</a>.</p>
+</body>
+</html>
+```
+
 ## Permissions
 
 This extension requires:
-- **activeTab**: To access the current tab's URL
-- **clipboardWrite**: To copy the URL to your clipboard
+- **activeTab**: To access the current tab's URL and title
+- **clipboardWrite**: To copy shortcut content to your clipboard
 
 ## License
 
